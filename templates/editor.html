@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Editor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">
+</head>
+<body>
+    <div class="editor-container">
+        <div class="editor-header">
+            <h1>📝 Text Editor</h1>
+            <p>Edit and save your document</p>
+        </div>
+
+        <div class="editor-card">
+            <div class="editor-toolbar">
+                <div class="toolbar-left">
+                    <span class="file-info">📄 ABC.txt</span>
+                </div>
+                <div class="toolbar-right">
+                    <span class="char-count" id="charCount">0 characters</span>
+                    <span class="word-count" id="wordCount">0 words</span>
+                </div>
+            </div>
+
+            <form method="POST" id="editorForm">
+                <div class="textarea-wrapper">
+                    <textarea 
+                        name="content" 
+                        id="textContent"
+                        placeholder="Start typing your content here..."
+                        spellcheck="true"
+                    >{{ content }}</textarea>
+                </div>
+
+                <div class="editor-actions">
+                    <button type="submit" class="btn btn-save" id="saveBtn">
+                        <span id="saveText">💾 Save Changes</span>
+                        <span id="savingText" style="display: none;">Saving...</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="location.reload()">
+                        🔄 Discard Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tips-section">
+            <h3>💡 Quick Tips</h3>
+            <ul>
+                <li><strong>Auto-save:</strong> Your changes are saved when you click "Save Changes"</li>
+                <li><strong>Spell check:</strong> Browser spell check is enabled</li>
+                <li><strong>Character count:</strong> Live count displayed in the toolbar</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const textContent = document.getElementById('textContent');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const editorForm = document.getElementById('editorForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const saveText = document.getElementById('saveText');
+        const savingText = document.getElementById('savingText');
+
+        // Update character and word count
+        function updateCounts() {
+            const text = textContent.value;
+            const chars = text.length;
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0).length;
+            
+            charCount.textContent = `${chars.toLocaleString()} character${chars !== 1 ? 's' : ''}`;
+            wordCount.textContent = `${words.toLocaleString()} word${words !== 1 ? 's' : ''}`;
+        }
+
+        // Update counts on input
+        textContent.addEventListener('input', updateCounts);
+
+        // Initial count
+        updateCounts();
+
+        // Form submission
+        editorForm.addEventListener('submit', (e) => {
+            saveBtn.disabled = true;
+            saveText.style.display = 'none';
+            savingText.style.display = 'inline';
+        });
+
+        // Keyboard shortcut: Ctrl+S / Cmd+S to save
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                editorForm.submit();
+            }
+        });
+
+        // Warn before leaving with unsaved changes
+        let originalContent = textContent.value;
+        window.addEventListener('beforeunload', (e) => {
+            if (textContent.value !== originalContent) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Tab key support in textarea
+        textContent.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = textContent.selectionStart;
+                const end = textContent.selectionEnd;
+                textContent.value = textContent.value.substring(0, start) + '    ' + textContent.value.substring(end);
+                textContent.selectionStart = textContent.selectionEnd = start + 4;
+                updateCounts();
+            }
+        });
+    </script>
+</body>
+</html>
